@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="食事記録">
+<title>食事・運動記録</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:#FAFAF7;font-family:'-apple-system','Hiragino Sans',sans-serif;max-width:390px;margin:0 auto;min-height:100vh}
+:root{--s:#7A9E7E;--sl:#EEF4EE;--sd:#4A7050;--wg:#8A8A7A;--ch:#2D2D2A;--pc:#7A9E7E;--fc:#C4A862;--cc:#A8C4A8;--ec:#6B9FD4;--el:#EEF3FA;--cr:#FAFAF7}
+.header{background:white;border-bottom:1px solid var(--sl);padding:20px 16px 0;position:sticky;top:0;z-index:10}
+.header-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.header-label{font-size:10px;color:var(--wg);letter-spacing:.1em}
+.header-title{font-size:21px;font-weight:700;color:var(--ch)}
+.kcal-badge{background:var(--sl);border-radius:14px;padding:6px 12px;text-align:right}
+.kcal-num{font-size:17px;font-weight:700;color:var(--sd)}
+.kcal-sub{font-size:10px;color:var(--wg)}
+.burned-badge{font-size:10px;color:var(--ec);font-weight:600;margin-top:4px}
+.tabs{display:flex}
+.tab{flex:1;padding:10px 0;border:none;background:transparent;font-size:12px;color:var(--wg);border-bottom:2px solid transparent;cursor:pointer;font-family:inherit}
+.tab.active{font-weight:700;color:var(--sd);border-bottom:2px solid var(--s)}
+.content{padding:16px 16px 120px}
+.section-label{font-size:10px;color:var(--wg);letter-spacing:.1em;margin-bottom:8px;padding-left:4px}
+.card{background:white;border-radius:18px;padding:16px;margin-bottom:12px}
+.progress-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.progress-bar-bg{background:var(--sl);border-radius:99px;height:10px;overflow:hidden;margin-bottom:12px}
+.progress-bar{height:100%;background:var(--s);border-radius:99px;transition:width .6s}
+.macros{display:flex;justify-content:space-around;margin-bottom:12px}
+.macro-circle{text-align:center}
+.circle{width:56px;height:56px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0 auto 4px}
+.circle-val{font-size:13px;font-weight:700;line-height:1}
+.circle-unit{font-size:9px;color:var(--wg)}
+.circle-label{font-size:10px;color:var(--wg)}
+.pfc-bar{width:100%;border-radius:99px;overflow:hidden;height:8px;display:flex;gap:1px}
+.meal-card{background:white;border-radius:16px;padding:14px;margin-bottom:8px;border-left:3px solid var(--s)}
+.meal-card-inner{display:flex;justify-content:space-between;align-items:flex-start}
+.meal-text{font-size:13px;color:var(--ch);font-weight:600;margin-bottom:4px;line-height:1.4}
+.meal-memo{font-size:11px;color:var(--wg);margin-bottom:6px}
+.meal-pfc{display:flex;gap:10px;margin-top:5px}
+.meal-kcal{font-size:20px;font-weight:700;color:var(--sd)}
+.meal-kcal-label{font-size:10px;color:var(--wg)}
+.meal-time{font-size:10px;color:var(--wg);margin-top:4px}
+.del-btn{background:#FEE;border:none;color:#E74C3C;border-radius:8px;padding:4px 8px;font-size:11px;cursor:pointer;margin-top:6px;font-family:inherit}
+.ex-card{background:white;border-radius:16px;padding:14px;margin-bottom:8px}
+.ex-header{display:flex;align-items:center;gap:6px;margin-bottom:4px}
+.ex-emoji{font-size:18px}
+.ex-name{font-size:14px;font-weight:700;color:var(--ch)}
+.ex-stats{display:flex;gap:10px;flex-wrap:wrap}
+.ex-stat{font-size:11px;color:var(--wg)}
+.ex-burned{font-size:11px;color:var(--ec)}
+.ex-hr{font-size:11px;color:#E74C3C}
+.empty{background:white;border-radius:14px;padding:24px;text-align:center;color:var(--wg);font-size:13px;margin-bottom:8px}
+.vit-row{margin-bottom:9px}
+.vit-head{display:flex;justify-content:space-between;margin-bottom:3px}
+.vit-label{font-size:11px;color:var(--ch)}
+.vit-val{font-size:11px;font-weight:600}
+.vit-bar-bg{background:var(--sl);border-radius:99px;height:6px;overflow:hidden}
+.vit-bar{height:100%;border-radius:99px;transition:width .5s}
+.log-day{margin-bottom:20px}
+.log-day-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.log-date{font-size:13px;font-weight:700;color:var(--ch)}
+.today-badge{font-size:10px;color:var(--s);margin-left:6px;background:var(--sl);padding:2px 8px;border-radius:99px}
+.log-kcal{font-size:12px;color:var(--sd);font-weight:700}
+.log-burned{font-size:10px;color:var(--ec)}
+.log-summary{background:white;border-radius:14px;padding:10px 14px;margin-bottom:6px}
+.log-pfc{display:flex;gap:12px;margin-top:6px}
+.log-meal{background:white;border-radius:12px;padding:10px 14px;margin-bottom:4px;border-left:3px solid var(--sl);cursor:pointer}
+.log-meal-row{display:flex;justify-content:space-between}
+.log-ex{background:var(--el);border-radius:12px;padding:10px 14px;margin-bottom:4px}
+.fab-wrap{position:fixed;bottom:0;right:0;padding:0 20px 32px}
+.fab{width:56px;height:56px;border-radius:50%;background:var(--s);border:none;color:white;font-size:24px;cursor:pointer;box-shadow:0 4px 20px rgba(122,158,126,.5);display:flex;align-items:center;justify-content:center;margin-bottom:8px}
+.fab-ex{width:48px;height:48px;border-radius:50%;background:var(--ec);border:none;color:white;font-size:20px;cursor:pointer;box-shadow:0 4px 16px rgba(107,159,212,.5);display:flex;align-items:center;justify-content:center}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;z-index:100}
+.modal{background:white;width:100%;border-radius:20px 20px 0 0;padding:20px 20px 44px;max-width:390px;margin:0 auto;max-height:90vh;overflow-y:auto}
+.modal-handle{width:40px;height:4px;background:var(--sl);border-radius:2px;margin:0 auto 18px}
+.modal-title{font-size:16px;font-weight:700;color:var(--ch);margin-bottom:14px}
+.type-row{display:flex;gap:6px;margin-bottom:12px}
+.type-btn{flex:1;padding:8px 0;border-radius:10px;border:none;font-size:13px;cursor:pointer;font-family:inherit}
+.photo-btn{width:100%;padding:12px 0;border-radius:12px;border:1.5px dashed var(--s);background:var(--sl);color:var(--sd);font-size:13px;cursor:pointer;margin-bottom:10px;font-family:inherit}
+.field-wrap{margin-bottom:8px}
+.field-label{font-size:10px;color:var(--wg);margin-bottom:3px}
+.field{width:100%;border:1.5px solid var(--sl);border-radius:10px;padding:10px 12px;font-size:13px;color:var(--ch);outline:none;font-family:inherit;background:var(--cr)}
+textarea.field{resize:none}
+.field-row{display:flex;gap:8px}
+.section-head{font-size:11px;color:var(--wg);font-weight:600;margin:12px 0 6px}
+.btn-row{display:flex;gap:8px;margin-top:12px}
+.btn-cancel{flex:1;padding:14px;border-radius:12px;border:1.5px solid var(--sl);background:white;color:var(--wg);font-size:14px;cursor:pointer;font-family:inherit}
+.btn-ok{flex:2;padding:14px;border-radius:12px;border:none;background:var(--s);color:white;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit}
+.btn-ok:disabled{background:var(--sl);color:var(--wg);cursor:not-allowed}
+.btn-ok-ex{flex:2;padding:14px;border-radius:12px;border:none;background:var(--ec);color:white;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit}
+.btn-ok-ex:disabled{background:var(--el);color:var(--wg);cursor:not-allowed}
+.img-preview{position:relative;margin-bottom:10px}
+.img-preview img{width:100%;height:140px;object-fit:cover;border-radius:12px}
+.img-del{position:absolute;top:8px;right:8px;background:rgba(0,0,0,.5);border:none;color:white;border-radius:50%;width:28px;height:28px;cursor:pointer;font-size:14px}
+.ex-type-row{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.ex-type-btn{padding:8px 12px;border-radius:10px;border:none;font-size:12px;cursor:pointer;font-family:inherit}
+.hidden{display:none}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <div>
+      <div class="header-label">HEALTH LOG</div>
+      <div class="header-title">食事・運動記録 🌿</div>
+    </div>
+    <div>
+      <div class="kcal-badge">
+        <div class="kcal-num" id="totalKcalHeader">0 <span style="font-size:10px;font-weight:400;color:var(--wg)">kcal摂取</span></div>
+      </div>
+      <div class="burned-badge hidden" id="burnedHeader"></div>
+    </div>
+  </div>
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('today')">今日</button>
+    <button class="tab" onclick="switchTab('vitamins')">栄養素</button>
+    <button class="tab" onclick="switchTab('log')">ログ</button>
+  </div>
+</div>
+
+<div class="content">
+  <!-- TODAY -->
+  <div id="tab-today">
+    <div class="card">
+      <div class="progress-row">
+        <span style="font-size:12px;color:var(--wg);font-weight:600">カロリー進捗</span>
+        <span style="font-size:12px;color:var(--sd);font-weight:700" id="progressPct">0%</span>
+      </div>
+      <div class="progress-bar-bg"><div class="progress-bar" id="progressBar" style="width:0%"></div></div>
+      <div id="burnedRow" class="hidden" style="background:var(--el);border-radius:12px;padding:8px 12px;margin-bottom:12px;display:flex;justify-content:space-between">
+        <span style="font-size:12px;color:var(--ec);font-weight:600">消費カロリー</span>
+        <span style="font-size:12px;color:var(--ec);font-weight:700" id="burnedRowVal"></span>
+      </div>
+      <div class="macros" id="macrosDisplay"></div>
+      <div class="pfc-bar" id="pfcBarToday"></div>
+    </div>
+    <div class="section-label">TODAY MEALS</div>
+    <div id="mealList"><div class="empty">まだ記録なし🌱<br><span style="font-size:11px">+ボタンから追加してね</span></div></div>
+    <div class="section-label" style="margin-top:16px">TODAY EXERCISE</div>
+    <div id="exList"><div class="empty">運動記録なし</div></div>
+  </div>
+
+  <!-- VITAMINS -->
+  <div id="tab-vitamins" class="hidden">
+    <div class="card">
+      <div style="font-size:13px;font-weight:700;color:var(--ch);margin-bottom:12px">ビタミン・ミネラル 🌿</div>
+      <div id="vitBars"></div>
+    </div>
+    <div class="card">
+      <div style="font-size:13px;font-weight:700;color:var(--ch);margin-bottom:12px">PFCバランス</div>
+      <div id="vitPFC"></div>
+    </div>
+  </div>
+
+  <!-- LOG -->
+  <div id="tab-log" class="hidden">
+    <div id="logList"></div>
+  </div>
+</div>
+
+<!-- FABs -->
+<div class="fab-wrap" id="fabs">
+  <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px">
+    <button class="fab-ex" onclick="openExModal()">💪</button>
+    <button class="fab" onclick="openMealModal()">+</button>
+  </div>
+</div>
+
+<!-- MEAL MODAL -->
+<div class="overlay hidden" id="mealModal" onclick="closeMealModal(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-handle"></div>
+    <div class="modal-title">食事を記録 🍽</div>
+    <div class="type-row">
+      <button class="type-btn" id="typeBtn-朝" onclick="setMealType('朝')" style="background:var(--sl);color:var(--wg)">朝</button>
+      <button class="type-btn" id="typeBtn-昼" onclick="setMealType('昼')" style="background:var(--s);color:white;font-weight:700">昼</button>
+      <button class="type-btn" id="typeBtn-夜" onclick="setMealType('夜')" style="background:var(--sl);color:var(--wg)">夜</button>
+      <button class="type-btn" id="typeBtn-間食" onclick="setMealType('間食')" style="background:var(--sl);color:var(--wg)">間食</button>
+    </div>
+    <input type="file" accept="image/*" id="imgInput" onchange="handleImg(this)" style="display:none">
+    <div id="imgPreview" class="hidden">
+      <div class="img-preview"><img id="previewImg" src="" alt=""><button class="img-del" onclick="clearImg()">x</button></div>
+    </div>
+    <button class="photo-btn" id="photoBtn" onclick="document.getElementById('imgInput').click()">📸 写真を追加（日記用）</button>
+    <div class="field-wrap">
+      <textarea class="field" id="mealText" placeholder="食事内容（例：鶏胸肉150g、白米180g）" rows="2"></textarea>
+    </div>
+    <div class="section-head">スベタロの計算結果を入力 🌿</div>
+    <div class="field-row" style="margin-bottom:8px">
+      <div class="field-wrap" style="flex:1">
+        <div class="field-label">カロリー (kcal)*</div>
+        <input class="field" type="number" id="mKcal" placeholder="480">
+      </div>
+      <div class="field-wrap" style="flex:1">
+        <div class="field-label" style="color:var(--pc)">タンパク質 (g)</div>
+        <input class="field" type="number" id="mP" placeholder="42">
+      </div>
+    </div>
+    <div class="field-row" style="margin-bottom:8px">
+      <div class="field-wrap" style="flex:1">
+        <div class="field-label" style="color:var(--fc)">脂質 (g)</div>
+        <input class="field" type="number" id="mF" placeholder="8">
+      </div>
+      <div class="field-wrap" style="flex:1">
+        <div class="field-label" style="color:var(--cc)">炭水化物 (g)</div>
+        <input class="field" type="number" id="mC" placeholder="55">
+      </div>
+    </div>
+    <div class="field-wrap">
+      <textarea class="field" id="mMemo" placeholder="メモ（任意）📝" rows="2"></textarea>
+    </div>
+    <div class="btn-row">
+      <button class="btn-cancel" onclick="closeMealModal()">キャンセル</button>
+      <button class="btn-ok" id="mealOkBtn" onclick="saveMeal()">記録する</button>
+    </div>
+  </div>
+</div>
+
+<!-- EXERCISE MODAL -->
+<div class="overlay hidden" id="exModal" onclick="closeExModal(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-handle"></div>
+    <div class="modal-title">運動を記録 💪</div>
+    <div class="ex-type-row" id="exTypeRow"></div>
+    <div class="field-row" style="margin-bottom:10px">
+      <div class="field-wrap" style="flex:1">
+        <div class="field-label">開始時間</div>
+        <input class="field" type="time" id="exTime">
+      </div>
+      <div class="field-wrap" style="flex:1">
+        <div class="field-label">時間（分）*</div>
+        <input class="field" type="number" id="exDur" placeholder="30">
+      </div>
+    </div>
+    <div class="field-row" style="margin-bottom:10px">
+      <div class="field-wrap" style="flex:1">
+        <div class="field-label">平均心拍数</div>
+        <input class="field" type="number" id="exHR" placeholder="120">
+      </div>
+      <div class="field-wrap" style="flex:1">
+        <div class="field-label">消費kcal</div>
+        <input class="field" type="number" id="exKcal" placeholder="206">
+      </div>
+    </div>
+    <div class="field-wrap">
+      <textarea class="field" id="exMemo" placeholder="メモ（任意）例：ヒップスラスト10kgx5セット" rows="2"></textarea>
+    </div>
+    <div class="btn-row">
+      <button class="btn-cancel" onclick="closeExModal()">キャンセル</button>
+      <button class="btn-ok-ex" id="exOkBtn" onclick="saveEx()">記録する</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const EX_TYPES = [
+  {key:"muscle", label:"筋トレ",       emoji:"💪", color:"#E8A87C"},
+  {key:"cardio", label:"有酸素",       emoji:"🚴", color:"#7A9E7E"},
+  {key:"walk",   label:"ウォーキング", emoji:"🚶", color:"#A8C4A8"},
+  {key:"stretch",label:"ストレッチ",   emoji:"🧘", color:"#B8A0E0"},
+  {key:"other",  label:"その他",       emoji:"⚡", color:"#C4A862"},
+];
+const VIT_DEFS = [
+  {key:"vitC",      label:"ビタミンC",    max:100,  unit:"mg",  color:"#FF8C69"},
+  {key:"vitD",      label:"ビタミンD",    max:15,   unit:"μg", color:"#DAA520"},
+  {key:"vitB12",    label:"ビタミンB12",  max:2.4,  unit:"μg", color:"#9B59B6"},
+  {key:"iron",      label:"鉄分",         max:10.5, unit:"mg",  color:"#E74C3C"},
+  {key:"calcium",   label:"カルシウム",   max:650,  unit:"mg",  color:"#3498DB"},
+  {key:"magnesium", label:"マグネシウム", max:270,  unit:"mg",  color:"#27AE60"},
+  {key:"zinc",      label:"亜鉛",         max:8,    unit:"mg",  color:"#E67E22"},
+];
+
+let meals = [
+  {id:1,text:"朝活中華オートミール+GABAプロテイン",time:"09:10",date:todayStr(),memo:"新メニュー！",img:null,kcal:306,p:33,f:4,c:37,vitamins:{vitC:12,vitD:2.4,vitB12:0.8,iron:1.2,calcium:180,magnesium:38,zinc:1.2}},
+  {id:2,text:"鶏胸肉チャーシュー150g+白米120g+納豆",time:"12:30",date:todayStr(),memo:"タンパク質しっかり",img:null,kcal:520,p:46,f:8,c:58,vitamins:{vitC:8,vitD:0.4,vitB12:1.2,iron:2.1,calcium:95,magnesium:42,zinc:2.8}},
+];
+let exercises = [
+  {id:1,type:"muscle",time:"16:00",date:todayStr(),duration:80,heartRate:135,memo:"ヒップスラスト10kgx5セット",kcalBurned:206},
+  {id:2,type:"walk",time:"10:30",date:todayStr(),duration:28,heartRate:117,memo:"近所グルグル",kcalBurned:150},
+];
+
+let currentTab = "today";
+let mealType = "昼";
+let exType = "muscle";
+let imgDataUrl = null;
+
+function todayStr(){return new Date().toDateString();}
+function fmtDate(d){const dt=new Date(d);const days=["日","月","火","水","木","金","土"];return `${dt.getMonth()+1}/${dt.getDate()}(${days[dt.getDay()]})`;}
+function nowTime(){const n=new Date();return n.getHours().toString().padStart(2,"0")+":"+n.getMinutes().toString().padStart(2,"0");}
+
+function pfcBarHTML(p,f,c){
+  const tot=p*4+f*9+c*4||1;
+  const pp=Math.round(p*4/tot*100),fp=Math.round(f*9/tot*100),cp=100-pp-fp;
+  return `<div class="pfc-bar"><div style="width:${pp}%;background:#7A9E7E;border-radius:99px 0 0 99px"></div><div style="width:${fp}%;background:#C4A862"></div><div style="width:${cp}%;background:#A8C4A8;border-radius:0 99px 99px 0"></div></div>`;
+}
+
+function circleHTML(val,label,color){
+  return `<div class="macro-circle"><div class="circle" style="border:3px solid ${color};background:${color}18"><span class="circle-val" style="color:${color}">${val}</span><span class="circle-unit">g</span></div><span class="circle-label">${label}</span></div>`;
+}
+
+function getExInfo(key){return EX_TYPES.find(e=>e.key===key)||EX_TYPES[4];}
+
+function render(){
+  const today = todayStr();
+  const tm = meals.filter(m=>m.date===today);
+  const te = exercises.filter(e=>e.date===today);
+  const totK=tm.reduce((s,m)=>s+m.kcal,0);
+  const totP=tm.reduce((s,m)=>s+m.p,0);
+  const totF=tm.reduce((s,m)=>s+m.f,0);
+  const totC=tm.reduce((s,m)=>s+m.c,0);
+  const burned=te.reduce((s,e)=>s+(e.kcalBurned||0),0);
+  const totVit=VIT_DEFS.reduce((acc,v)=>{acc[v.key]=tm.reduce((s,m)=>s+(m.vitamins&&m.vitamins[v.key]||0),0);return acc;},{});
+  const pct=Math.min(totK/1800*100,100);
+
+  document.getElementById("totalKcalHeader").innerHTML=`${totK} <span style="font-size:10px;font-weight:400;color:var(--wg)">kcal摂取</span>`;
+  const bh=document.getElementById("burnedHeader");
+  if(burned>0){bh.textContent=`消費 -${burned} kcal`;bh.classList.remove("hidden");}else{bh.classList.add("hidden");}
+  document.getElementById("progressPct").textContent=Math.round(pct)+"%";
+  document.getElementById("progressBar").style.width=pct+"%";
+  const br=document.getElementById("burnedRow");
+  if(burned>0){br.classList.remove("hidden");br.style.display="flex";document.getElementById("burnedRowVal").textContent=`-${burned} kcal`;}else{br.classList.add("hidden");}
+  document.getElementById("macrosDisplay").innerHTML=circleHTML(totP,"タンパク質","#7A9E7E")+circleHTML(totF,"脂質","#C4A862")+circleHTML(totC,"炭水化物","#A8C4A8");
+  document.getElementById("pfcBarToday").innerHTML=pfcBarHTML(totP,totF,totC);
+
+  // Meals
+  const ml=document.getElementById("mealList");
+  if(tm.length===0){ml.innerHTML='<div class="empty">まだ記録なし🌱<br><span style="font-size:11px">+ボタンから追加してね</span></div>';}
+  else{ml.innerHTML=tm.map(meal=>`
+    <div class="meal-card">
+      ${meal.img?`<img src="${meal.img}" style="width:100%;height:120px;object-fit:cover;border-radius:10px;margin-bottom:8px">`:""}
+      <div class="meal-card-inner">
+        <div style="flex:1;margin-right:8px">
+          <div class="meal-text">${meal.text}</div>
+          ${meal.memo?`<div class="meal-memo">📝 ${meal.memo}</div>`:""}
+          ${pfcBarHTML(meal.p,meal.f,meal.c)}
+          <div class="meal-pfc">
+            <span style="font-size:10px;color:#7A9E7E">P${meal.p}g</span>
+            <span style="font-size:10px;color:#C4A862">F${meal.f}g</span>
+            <span style="font-size:10px;color:#A8C4A8">C${meal.c}g</span>
+          </div>
+        </div>
+        <div style="text-align:right;flex-shrink:0">
+          <div class="meal-kcal">${meal.kcal}</div>
+          <div class="meal-kcal-label">kcal</div>
+          <div class="meal-time">${meal.time}</div>
+          <button class="del-btn" onclick="deleteMeal(${meal.id})">削除</button>
+        </div>
+      </div>
+    </div>`).join("");}
+
+  // Exercises
+  const el=document.getElementById("exList");
+  if(te.length===0){el.innerHTML='<div class="empty">運動記録なし</div>';}
+  else{el.innerHTML=te.map(ex=>{const info=getExInfo(ex.type);return`
+    <div class="ex-card" style="border-left:3px solid ${info.color}">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">
+        <div style="flex:1">
+          <div class="ex-header"><span class="ex-emoji">${info.emoji}</span><span class="ex-name">${info.label}</span></div>
+          <div class="ex-stats">
+            <span class="ex-stat">${ex.duration}分</span>
+            ${ex.heartRate?`<span class="ex-hr">💓${ex.heartRate}bpm</span>`:""}
+            ${ex.kcalBurned>0?`<span class="ex-burned">🔥${ex.kcalBurned}kcal</span>`:""}
+          </div>
+          ${ex.memo?`<div style="font-size:11px;color:var(--wg);margin-top:4px">📝 ${ex.memo}</div>`:""}
+        </div>
+        <div style="text-align:right;flex-shrink:0">
+          <div style="font-size:10px;color:var(--wg)">${ex.time}</div>
+          <button class="del-btn" onclick="deleteEx(${ex.id})">削除</button>
+        </div>
+      </div>
+    </div>`;}).join("");}
+
+  // Vitamins tab
+  document.getElementById("vitBars").innerHTML=VIT_DEFS.map(v=>{
+    const val=totVit[v.key]||0;
+    const pct=Math.min(val/v.max*100,100);
+    return`<div class="vit-row"><div class="vit-head"><span class="vit-label">${v.label}</span><span class="vit-val" style="color:${v.color}">${Math.round(val*10)/10}${v.unit} <span style="color:var(--wg);font-weight:400">/ ${v.max}${v.unit}</span></span></div><div class="vit-bar-bg"><div class="vit-bar" style="width:${pct}%;background:${v.color}"></div></div></div>`;
+  }).join("");
+  document.getElementById("vitPFC").innerHTML=totK>0?pfcBarHTML(totP,totF,totC)+`<div style="display:flex;justify-content:space-around;margin-top:14px">${circleHTML(totP,"タンパク質","#7A9E7E")}${circleHTML(totF,"脂質","#C4A862")}${circleHTML(totC,"炭水化物","#A8C4A8")}</div>`:'<div style="text-align:center;color:var(--wg);font-size:13px;padding:16px 0">食事を記録すると表示されます</div>';
+
+  // Log tab
+  const allItems=[...meals.map(m=>({...m,_ex:false})),...exercises.map(e=>({...e,_ex:true}))];
+  const byDate=allItems.reduce((acc,item)=>{if(!acc[item.date])acc[item.date]=[];acc[item.date].push(item);return acc;},{});
+  const sorted=Object.entries(byDate).sort((a,b)=>new Date(b[0])-new Date(a[0]));
+  document.getElementById("logList").innerHTML=sorted.map(([date,items])=>{
+    const dm=items.filter(i=>!i._ex);
+    const de=items.filter(i=>i._ex);
+    const dk=dm.reduce((s,m)=>s+m.kcal,0);
+    const dp=dm.reduce((s,m)=>s+m.p,0);
+    const df=dm.reduce((s,m)=>s+m.f,0);
+    const dc=dm.reduce((s,m)=>s+m.c,0);
+    const db=de.reduce((s,e)=>s+(e.kcalBurned||0),0);
+    return`<div class="log-day">
+      <div class="log-day-head">
+        <span class="log-date">${fmtDate(date)}${date===today?'<span class="today-badge">TODAY</span>':""}</span>
+        <div style="text-align:right"><div class="log-kcal">${dk}kcal</div>${db>0?`<div class="log-burned">-${db}kcal</div>`:""}</div>
+      </div>
+      ${dm.length>0?`<div class="log-summary">${pfcBarHTML(dp,df,dc)}<div class="log-pfc"><span style="font-size:11px;color:#7A9E7E">P${dp}g</span><span style="font-size:11px;color:#C4A862">F${df}g</span><span style="font-size:11px;color:#A8C4A8">C${dc}g</span></div></div>${dm.map(meal=>`<div class="log-meal"><div class="log-meal-row"><span style="font-size:12px;color:var(--ch);flex:1;margin-right:8px;line-height:1.4">${meal.text}</span><span style="font-size:12px;color:var(--sd);font-weight:700;flex-shrink:0">${meal.kcal}kcal</span></div>${meal.memo?`<div style="font-size:11px;color:var(--wg);margin-top:3px">📝 ${meal.memo}</div>`:""}<div style="font-size:10px;color:var(--wg);margin-top:2px">${meal.time}</div></div>`).join("")}`:""}
+      ${de.map(ex=>{const info=getExInfo(ex.type);return`<div class="log-ex" style="border-left:3px solid ${info.color}"><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:12px;color:var(--ch)">${info.emoji} ${info.label} ${ex.duration}分</span>${ex.kcalBurned>0?`<span style="font-size:11px;color:var(--ec);font-weight:600">🔥${ex.kcalBurned}kcal</span>`:""}</div>${ex.memo?`<div style="font-size:11px;color:var(--wg);margin-top:3px">📝 ${ex.memo}</div>`:""}<div style="font-size:10px;color:var(--wg);margin-top:2px">${ex.time}</div></div>`;}).join("")}
+    </div>`;
+  }).join("");
+}
+
+function switchTab(tab){
+  currentTab=tab;
+  ["today","vitamins","log"].forEach(t=>{
+    document.getElementById("tab-"+t).classList.toggle("hidden",t!==tab);
+  });
+  document.querySelectorAll(".tab").forEach((btn,i)=>{
+    btn.classList.toggle("active",["today","vitamins","log"][i]===tab);
+  });
+  render();
+}
+
+function setMealType(t){
+  mealType=t;
+  ["朝","昼","夜","間食"].forEach(type=>{
+    const btn=document.getElementById("typeBtn-"+type);
+    if(type===t){btn.style.background="var(--s)";btn.style.color="white";btn.style.fontWeight="700";}
+    else{btn.style.background="var(--sl)";btn.style.color="var(--wg)";btn.style.fontWeight="400";}
+  });
+}
+
+function setExType(key){
+  exType=key;
+  document.getElementById("exTypeRow").innerHTML=EX_TYPES.map(t=>`<button class="ex-type-btn" onclick="setExType('${t.key}')" style="background:${t.key===key?t.color:"var(--el)"};color:${t.key===key?"white":"var(--wg)"};font-weight:${t.key===key?700:400}">${t.emoji} ${t.label}</button>`).join("");
+}
+
+function handleImg(input){
+  const file=input.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    imgDataUrl=e.target.result;
+    document.getElementById("previewImg").src=imgDataUrl;
+    document.getElementById("imgPreview").classList.remove("hidden");
+    document.getElementById("photoBtn").classList.add("hidden");
+  };
+  reader.readAsDataURL(file);
+}
+function clearImg(){imgDataUrl=null;document.getElementById("imgPreview").classList.add("hidden");document.getElementById("photoBtn").classList.remove("hidden");document.getElementById("imgInput").value="";}
+
+function openMealModal(){document.getElementById("mealModal").classList.remove("hidden");document.getElementById("fabs").style.display="none";}
+function closeMealModal(e){if(e&&e.target!==document.getElementById("mealModal"))return;document.getElementById("mealModal").classList.add("hidden");document.getElementById("fabs").style.display="";clearImg();["mealText","mKcal","mP","mF","mC","mMemo"].forEach(id=>document.getElementById(id).value="");}
+function openExModal(){document.getElementById("exModal").classList.remove("hidden");document.getElementById("fabs").style.display="none";setExType("muscle");}
+function closeExModal(e){if(e&&e.target!==document.getElementById("exModal"))return;document.getElementById("exModal").classList.add("hidden");document.getElementById("fabs").style.display="";["exTime","exDur","exHR","exKcal","exMemo"].forEach(id=>document.getElementById(id).value="");}
+
+function saveMeal(){
+  const kcal=parseInt(document.getElementById("mKcal").value);
+  if(!kcal)return;
+  meals.push({id:Date.now(),text:document.getElementById("mealText").value||"食事記録",time:nowTime(),date:todayStr(),memo:document.getElementById("mMemo").value,img:imgDataUrl,kcal,p:parseInt(document.getElementById("mP").value)||0,f:parseInt(document.getElementById("mF").value)||0,c:parseInt(document.getElementById("mC").value)||0,vitamins:{vitC:0,vitD:0,vitB12:0,iron:0,calcium:0,magnesium:0,zinc:0}});
+  closeMealModal();render();
+}
+
+function saveEx(){
+  const dur=parseInt(document.getElementById("exDur").value);
+  if(!dur)return;
+  exercises.push({id:Date.now(),type:exType,time:document.getElementById("exTime").value||nowTime(),date:todayStr(),duration:dur,heartRate:parseInt(document.getElementById("exHR").value)||null,kcalBurned:parseInt(document.getElementById("exKcal").value)||0,memo:document.getElementById("exMemo").value});
+  closeExModal();render();
+}
+
+function deleteMeal(id){meals=meals.filter(m=>m.id!==id);render();}
+function deleteEx(id){exercises=exercises.filter(e=>e.id!==id);render();}
+
+// Init
+document.getElementById("exTypeRow").innerHTML=EX_TYPES.map(t=>`<button class="ex-type-btn" onclick="setExType('${t.key}')" style="background:${t.key==="muscle"?t.color:"var(--el)"};color:${t.key==="muscle"?"white":"var(--wg)"}">${t.emoji} ${t.label}</button>`).join("");
+render();
+</script>
+</body>
+</html>
